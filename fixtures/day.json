@@ -173,6 +173,54 @@
         "reason": "no_current_report",
         "generation": "base"
       }
+    ],
+    [
+      "backlog-before",
+      "repair-backlog",
+      "viewer",
+      {
+        "generation": "base"
+      },
+      200,
+      {
+        "generation": "base",
+        "owed": [
+          "report9"
+        ],
+        "owed_count": 1
+      }
+    ],
+    [
+      "supplement",
+      "build-supplement",
+      "admin",
+      {
+        "generation": "patch",
+        "parent": "base",
+        "through": 2
+      },
+      200,
+      {
+        "generation": "patch",
+        "repaired_count": 1,
+        "repaired_added_terms": 0,
+        "remaining_count": 0,
+        "owed_count": 0
+      }
+    ],
+    [
+      "backlog-after",
+      "repair-backlog",
+      "viewer",
+      {
+        "generation": "patch"
+      },
+      200,
+      {
+        "generation": "patch",
+        "owed": [],
+        "owed_count": 0
+      }
     ]
   ]
 }

@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from app import seed
+from runtime import storage
 from runtime.dispatch import invoke
 from runtime.errors import BusinessError
 
@@ -13,6 +14,7 @@ class ScenarioCase(TestCase):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.db = Path(temp.name) / "test.sqlite3"
+        self.addCleanup(storage.close_pool)
         seed(self.db)
 
     def call(self, command, body=None, role="operator", key=None):

@@ -4,7 +4,6 @@ from hashlib import sha256
 from importlib import import_module
 import logging
 import os
-from pathlib import Path
 import sqlite3
 import time
 
@@ -27,10 +26,12 @@ def attest():
 def snapshot():
     target = storage.location().with_name("latest.snapshot")
     temporary = target.with_suffix(".staging")
-    with closing(storage.connect()) as source, closing(sqlite3.connect(temporary)) as output:
-        source.backup(output, pages=64)
-        if output.execute("PRAGMA quick_check").fetchone()[0] != "ok":
-            raise RuntimeError("Snapshot failed integrity check")
+    with closing(storage.connect()) as source:
+        source.execute("PRAGMA wal_checkpoint(PASSIVE)")
+        with closing(sqlite3.connect(temporary)) as output:
+            source.backup(output, pages=64)
+            if output.execute("PRAGMA quick_check").fetchone()[0] != "ok":
+                raise RuntimeError("Snapshot failed integrity check")
     os.replace(temporary, target)
 
 
@@ -45,7 +46,23 @@ def work():
             handler(conn)
 
 
-JOBS = {"worker": (work, 2), "audit": (attest, 3), "storage": (snapshot, 15)}
+def checkpoint():
+    """Fold the write-ahead log back into the main database file.
+
+    Read paths run with ``wal_autocheckpoint=0`` so a burst of concurrent
+    reads cannot serialise on a checkpoint; the storage worker folds the log
+    on its own cadence instead.
+    """
+    with closing(storage.connect()) as conn:
+        conn.execute("PRAGMA wal_checkpoint(PASSIVE)")
+
+
+def storage_tick():
+    checkpoint()
+    snapshot()
+
+
+JOBS = {"worker": (work, 2), "audit": (attest, 3), "storage": (storage_tick, 15)}
 
 
 def heartbeat(name):

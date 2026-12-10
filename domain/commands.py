@@ -1,5 +1,5 @@
 """业务命令和角色边界。"""
-from domain import room, report, change, generation, route
+from domain import room, report, change, generation, route, repair
 
 OPERATIONS = {
     'register-room': (room.register_room, ('admin',)),
@@ -39,6 +39,10 @@ OPERATIONS = {
     'branch-extensions': (generation.branch_extensions, ('operator', 'admin')),
     'retire-generation': (generation.retire_generation, ('admin',)),
     'stale-posting-review': (generation.stale_posting_review, ('operator', 'admin')),
+    'build-supplement': (repair.build_supplement, ('admin',)),
+    'supplement-record': (repair.supplement_record, ('viewer', 'operator', 'admin')),
+    'report-repair-list': (repair.report_repair_list, ('viewer', 'operator', 'admin')),
+    'repair-backlog': (repair.repair_backlog, ('viewer', 'operator', 'admin')),
     'open-route': (route.open_route, ('admin',)),
     'route-record': (route.route_record, ('viewer', 'operator', 'admin')),
     'gray-sets': (route.gray_sets, ('viewer', 'operator', 'admin')),
